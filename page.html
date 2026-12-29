@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame Icon Fix</title>
+<link rel="icon" href="favicon.png">
+<style>
+:root{--paper:#e6ebee;--ink:#14242e;--soft:#4d626e;--line:#c3cdd3;--dock:#1d333f;--dockline:#36525f;--act:#0a617c;--warn:#8f4700;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#1b2a33;--ink:#e8eff2;--soft:#a3b6c0;--line:#374b57;--dock:#0e1a21;--dockline:#2c424e;--act:#7fcbe2;--warn:#f0b070;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:28px 28px 40px}
+h1,h2{font-family:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;font-stretch:semi-condensed;margin:0;text-wrap:balance}
+h1{font-size:33px;line-height:1.1;font-weight:600}
+h2{font-size:18px;font-weight:600}
+p{margin:8px 0 0;max-width:60ch}
+.soft{color:var(--soft)}
+#dock{margin:26px 0 4px;padding:14px 18px;min-height:84px;background:var(--dock);border:1px solid var(--dockline);border-radius:14px 14px 42px 42px/14px 14px 26px 26px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+#dock img{width:54px;height:54px;object-fit:contain;border-radius:10px}
+#dock span{color:#a9bdc7;text-align:center;max-width:42ch}
+ul,ol{margin:0;padding:0}
+#apps li{list-style:none;display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+#apps img{width:40px;height:40px;object-fit:contain;border-radius:7px}
+#apps strong{font-weight:600;display:block;overflow-wrap:anywhere}
+#apps small{font-size:13px;color:var(--soft);display:block;overflow-wrap:anywhere}
+.do{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;color:var(--act);background:none;border:1px solid var(--line);border-radius:5px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--act)}
+button.go{background:var(--act);color:var(--paper);border-color:var(--act);font-weight:600;padding:9px 18px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+ol{margin:22px 0 0;padding-left:22px}
+ol li{padding:0 0 16px 6px}
+ol li::marker{font-weight:600}
+label{display:block;font-weight:600}
+.row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+input[type=text]{font:inherit;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:5px;padding:8px 10px;flex:1;min-width:150px}
+#error{color:var(--warn);font-weight:600}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600}
+pre{font:13px/1.5 Consolas,ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:10px 0 0;color:var(--soft)}
+.check{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--act)}
+.check span{font-weight:400;grid-column:2}
+footer{margin-top:30px}
+#leave{display:flex;justify-content:flex-end;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title" aria-live="polite">Starting</h1>
+  <p id="text" class="soft"></p>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="setup" hidden>
+    <ol>
+      <li>On the headset, open Settings, then System, and turn on Developer Mode.</li>
+      <li>Open the new Developer page and choose Set User Password.</li>
+      <li>
+        <label for="host">Headset address</label>
+        <div class="row"><input id="host" type="text" spellcheck="false" autocomplete="off"><button class="go" id="go">Set up headset</button></div>
+        <p class="soft">Leave it as frame. If that isn't found, use the IP address from the headset's Wi-Fi settings.</p>
+      </li>
+    </ol>
+    <p class="soft">A console window opens and asks for that password, once. Setup lets this PC reach Steam's interface on the headset. While that's switched on, other programs on the headset could control Steam too, so remove it when Valve fixes the icons.</p>
+  </section>
+
+  <section id="live" hidden>
+    <div id="dock" aria-hidden="true"></div>
+    <ul id="apps"></ul>
+    <p id="fine" class="soft" hidden></p>
+    <p id="note" class="soft" hidden></p>
+  </section>
+
+  <footer>
+    <label class="check" id="bg" hidden><input type="checkbox" id="startup">Start with Windows
+      <span class="soft">Runs in the background so it's connected before you stream. Icons are only sure to be right when it's running first.</span></label>
+    <details id="headset" hidden>
+      <summary>Headset</summary>
+      <p>Address: <span id="addr"></span></p>
+      <p class="soft">Setting up again lets you change the address. Removing takes this PC's access off the headset and asks for the password once more.</p>
+      <div class="row"><button id="again">Set up again</button><button id="remove">Remove from headset</button></div>
+    </details>
+    <details><summary>Activity</summary><pre id="log"></pre></details>
+    <div id="leave"><button id="quit">Quit</button></div>
+  </footer>
+</main>
+<input type="file" id="file" accept=".png,.ico,.jpg,.jpeg,.webp" hidden>
+<script>
+const $ = id => document.getElementById(id);
+let last = '', state = null, redo = false, picking = null, hostTouched = false;
+const el = (tag, text) => { const e = document.createElement(tag); if (text != null) e.textContent = text; return e; };
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+const words = {
+  setup: ['Set up your headset', 'You only do this once.'],
+  connecting: ['Connecting to your headset', 'This takes a few seconds.'],
+  offline: ["Can't reach your headset", "Check that it's awake and on the same network as this PC. This keeps trying by itself."],
+  restart: ['Restart your headset', "This PC can connect, but Steam's interface on the headset isn't answering yet. A restart switches it on."],
+  changed: ['This is a different headset', "It doesn't match the one you set up before. If you reset or replaced your headset, set it up again."],
+};
+
+async function send(path, body) {
+  $('error').hidden = true;
+  try {
+    const r = await (await fetch(path, {method: 'POST', body})).json();
+    if (r.error) { $('error').textContent = r.error; $('error').hidden = false; }
+    return !r.error;
+  } catch { return false; } finally { poll(); }
+}
+
+function draw(s) {
+  state = s;
+  const fixed = s.apps.filter(a => a.kind !== 'native'), fine = s.apps.length - fixed.length;
+  const setup = s.state === 'setup' || s.state === 'changed' || redo;
+  let [title, text] = setup && s.state !== 'changed' ? words.setup : words[s.state] || ['', ''];
+  if (s.state === 'connected' && !redo) {
+    const live = fixed.filter(a => a.live).length;
+    title = live ? plural(live, 'icon fixed', 'icons fixed') : 'Connected';
+    text = s.startup ? 'You can close this window. It keeps running, with an icon next to the clock.'
+      : 'Keep this window open while you play. You can minimize it.';
+  }
+  if (s.busy) {
+    title = 'Finish in the other window';
+    text = 'Type your headset password in the console window that just opened.';
+  }
+  $('title').textContent = title; $('text').textContent = text;
+  $('setup').hidden = !setup; $('live').hidden = setup || (s.state !== 'connected' && !fixed.length);
+  $('headset').hidden = $('bg').hidden = setup;
+  $('startup').checked = s.startup;
+  $('go').disabled = $('again').disabled = $('remove').disabled = !!s.busy;
+  if (!hostTouched) $('host').value = s.host;
+  $('addr').textContent = s.host;
+
+  const url = a => 'icon?key=' + encodeURIComponent(a.key) + '&v=' + a.kind + a.version;
+  const pic = a => { const i = el('img'); i.src = url(a); i.alt = ''; return i; };
+  $('dock').replaceChildren(...(fixed.length ? fixed.map(pic)
+    : [el('span', 'Start streaming and open the dashboard on the headset. Apps with missing icons appear here. If you already see question marks, restart the stream once.')]));
+  $('apps').replaceChildren(...fixed.map(a => {
+    const li = el('li'), t = el('div'), d = el('div');
+    t.append(el('strong', a.name), el('small', {
+      custom: 'Your image', program: "The program's own icon",
+      initials: 'Initials' + (a.detail ? '. ' + a.detail : '')}[a.kind] + '.'
+      + (a.live ? '' : ' Not seen on the headset yet.')));
+    t.title = a.key;
+    d.className = 'do';
+    const choose = el('button', 'Choose image');
+    choose.setAttribute('aria-label', 'Choose image for ' + a.name);
+    choose.onclick = () => { picking = a.key; $('file').value = ''; $('file').click(); };
+    d.append(choose);
+    if (a.kind === 'custom') {
+      const reset = el('button', 'Reset');
+      reset.setAttribute('aria-label', 'Reset icon for ' + a.name);
+      reset.onclick = () => send('reset?key=' + encodeURIComponent(a.key));
+      d.append(reset);
+    }
+    li.append(pic(a), t, d);
+    return li;
+  }));
+  $('fine').hidden = !fine; $('fine').textContent = plural(fine, 'other app already has', 'other apps already have') + ' a working icon.';
+  $('note').hidden = !s.note; $('note').textContent = s.note || '';
+  $('log').textContent = s.log.join('\n');
+}
+
+async function poll() {
+  try {
+    const t = await (await fetch('state')).text();
+    document.title = 'Frame Icon Fix';
+    if (t !== last) { last = t; draw(JSON.parse(t)); }
+  } catch {
+    last = '';
+    document.title = 'Frame Icon Fix (closed)';
+    $('title').textContent = 'Frame Icon Fix is closed';
+    $('text').textContent = 'Icons will go back to question marks. Open the app again to fix them.';
+    $('setup').hidden = $('live').hidden = $('headset').hidden = $('bg').hidden = $('leave').hidden = true;
+  }
+}
+$('host').oninput = () => hostTouched = true;
+$('host').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+$('go').onclick = async () => { if (await send('setup', $('host').value.trim())) { redo = false; hostTouched = false; last = ''; } };
+$('again').onclick = () => { redo = true; draw(state); $('host').focus(); };
+$('startup').onchange = e => send('startup', e.target.checked ? 'on' : 'off');
+$('quit').onclick = async () => { await send('quit'); window.close(); };
+$('remove').onclick = () => send('remove', state.host);
+$('file').onchange = e => { const f = e.target.files[0]; if (f) send('choose?key=' + encodeURIComponent(picking), f); };
+addEventListener('pagehide', () => navigator.sendBeacon('closed'));
+poll(); setInterval(poll, 1000);
+</script>
+</body>
+</html>
