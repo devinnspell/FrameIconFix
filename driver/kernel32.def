@@ -1,0 +1,10 @@
+LIBRARY kernel32.dll
+EXPORTS
+GetModuleHandleExW
+GetModuleFileNameW
+GetFileAttributesW
+GetCurrentProcessId
+CreateProcessW
+CreateThread
+CloseHandle
+__C_specific_handler

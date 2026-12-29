@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -57,13 +58,30 @@ func readTrim(path string) string {
 	return strings.TrimSpace(string(data))
 }
 
+// steamVR is SteamVR's process id when its driver started us, otherwise 0.
+// In that mode the app never shows itself unasked and closes when SteamVR does.
+var steamVR int
+
 func main() {
 	if len(os.Args) == 4 && os.Args[1] == "--console" {
 		os.Exit(consoleStep(os.Args[2], os.Args[3]))
 	}
 	sharpIcons()
-	background := len(os.Args) > 1 && os.Args[1] == "--background"
-	if err := run(background); err != nil {
+	mode := ""
+	if len(os.Args) > 1 {
+		mode = os.Args[1]
+	}
+	switch mode {
+	case "--driver-install", "--driver-remove":
+		changeDriver(mode == "--driver-install")
+		return
+	case "--steamvr": // started by the SteamVR driver, which passes SteamVR's process id
+		steamVR, _ = strconv.Atoi(strings.Join(os.Args[2:], ""))
+		if steamVR <= 0 {
+			os.Exit(2)
+		}
+	}
+	if err := run(mode == "--background" || steamVR != 0); err != nil {
 		showError(err.Error())
 		os.Exit(1)
 	}
@@ -91,8 +109,16 @@ func run(background bool) error {
 	if err := os.WriteFile(running, []byte(site.url), 0o600); err != nil {
 		return err
 	}
-	if startupEnabled() {
+	if steamVR == 0 && startupEnabled() {
 		setStartup(true) // keeps it pointing here if the app was moved
+	}
+	if steamVR != 0 {
+		logf("Started by SteamVR.")
+		go func() {
+			waitForExit(steamVR)
+			logf("SteamVR closed, so this is closing too.")
+			site.askQuit()
+		}()
 	}
 	go app.findSteamVR()
 	tell, removeTray := startTray(site)
@@ -104,7 +130,7 @@ func run(background bool) error {
 	}
 	told := local("told-background")
 	for !site.finished() {
-		if site.inBackground() && readTrim(told) == "" {
+		if steamVR == 0 && site.inBackground() && readTrim(told) == "" {
 			tell("Frame Icon Fix is still running", "Click its icon next to the clock to open it. Right-click to quit.")
 			os.WriteFile(told, []byte("yes"), 0o600)
 		}
@@ -116,5 +142,8 @@ func run(background bool) error {
 	case <-time.After(8 * time.Second):
 	}
 	os.Remove(running)
+	if steamVR != 0 {
+		closeWindow()
+	}
 	return nil
 }

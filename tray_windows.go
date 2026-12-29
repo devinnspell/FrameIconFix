@@ -154,7 +154,9 @@ func (t *trayIcon) menu(hwnd uintptr) {
 	add(0, menuOpen, "Open Frame Icon Fix")
 	add(1, 0, sentence(t.site.app.summary())) // greyed out: just information
 	add(0x800, 0, "")
-	add(checked, menuStartup, "Start with Windows")
+	if steamVR == 0 {
+		add(checked, menuStartup, "Start with Windows")
+	}
 	add(0, menuQuit, "Quit")
 	defaultItem.Call(menu, menuOpen, 0)
 	var at point
@@ -253,6 +255,14 @@ func startTray(s *site) (tell func(title, text string), remove func()) {
 func sharpIcons() {
 	if dpiAwareness.Find() == nil {
 		dpiAwareness.Call(^uintptr(3)) // per-monitor aware, version 2
+	}
+}
+
+// closeWindow closes the app's window, if open, once there's nothing behind it.
+func closeWindow() {
+	hwnd, _, _ := findWindow.Call(uintptr(unsafe.Pointer(wide("Chrome_WidgetWin_1"))), uintptr(unsafe.Pointer(wide("Frame Icon Fix"))))
+	if hwnd != 0 {
+		postMessage.Call(hwnd, 0x10, 0, 0)
 	}
 }
 

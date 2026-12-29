@@ -119,7 +119,8 @@ function draw(s) {
   if (s.state === 'connected' && !redo) {
     const live = fixed.filter(a => a.live).length;
     title = live ? plural(live, 'icon fixed', 'icons fixed') : 'Connected';
-    text = s.startup ? 'You can close this window. It keeps running, with an icon next to the clock.'
+    text = s.steamvr ? 'Started by SteamVR. You can close this window; the app closes itself when SteamVR does.'
+      : s.startup ? 'You can close this window. It keeps running, with an icon next to the clock.'
       : 'Keep this window open while you play. You can minimize it.';
   }
   if (s.busy) {
@@ -128,7 +129,7 @@ function draw(s) {
   }
   $('title').textContent = title; $('text').textContent = text;
   $('setup').hidden = !setup; $('live').hidden = setup || (s.state !== 'connected' && !fixed.length);
-  $('headset').hidden = $('bg').hidden = setup;
+  $('headset').hidden = setup; $('bg').hidden = setup || s.steamvr;
   $('startup').checked = s.startup;
   $('go').disabled = $('again').disabled = $('remove').disabled = !!s.busy;
   if (!hostTouched) $('host').value = s.host;

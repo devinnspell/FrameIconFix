@@ -657,5 +657,5 @@ func (a *App) snapshot() map[string]any {
 		return x < y || x == y && list[i].Key < list[j].Key
 	})
 	return map[string]any{"state": a.state, "busy": a.busy, "host": a.config.Host, "note": a.vrNote,
-		"startup": startup, "apps": list, "log": recentActivity()}
+		"startup": startup, "steamvr": steamVR != 0, "apps": list, "log": recentActivity()}
 }

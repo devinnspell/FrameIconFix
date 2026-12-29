@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 )
 
 func dataRoot() string           { return os.Getenv("LOCALAPPDATA") }
@@ -41,4 +42,17 @@ func sharpIcons() {}
 
 func startTray(*site) (func(string, string), func()) {
 	return func(title, text string) { fmt.Println("NOTE", title, "/", text) }, func() { fmt.Println("TRAY REMOVED") }
+}
+
+func closeWindow() {}
+
+func changeDriver(bool) {}
+
+func waitForExit(pid int) {
+	for {
+		if _, err := os.Stat(fmt.Sprintf("/proc/%d", pid)); err != nil {
+			return
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
 }

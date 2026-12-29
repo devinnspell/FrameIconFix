@@ -58,7 +58,7 @@ func (s *site) finished() bool {
 	if quit {
 		return true
 	}
-	return closed && !s.app.isBusy() && !startupEnabled()
+	return closed && !s.app.isBusy() && !startupEnabled() && steamVR == 0
 }
 
 // inBackground is true once the window was closed and the app is staying on.
