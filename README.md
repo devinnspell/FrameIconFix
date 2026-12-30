@@ -13,6 +13,8 @@ This is an unofficial community tool. It isn't made or endorsed by Valve, and it
 
 *The app's window, shown with sample apps.*
 
+> **This branch has an experimental SteamVR driver.** The driver only starts the app when SteamVR starts, and the app closes itself when SteamVR closes, so nothing runs in between. The icon work stays in a separate program. It has only been used on one PC so far. See [`driver/README.txt`](driver/README.txt) to install or remove it, [`driver/driver.c`](driver/driver.c) for the part that runs inside SteamVR, and [`driver/build.sh`](driver/build.sh) to build it. For normal use, get the release from the main branch.
+
 ## What you need
 
 - A 64-bit Windows PC with SteamVR and the Windows OpenSSH Client
