@@ -1,3 +1,5 @@
+<img src="icon.png" alt="" width="96">
+
 # Frame Icon Fix
 
 A temporary fix for the "?" icons that PC overlay apps show in the Steam Frame dashboard while you stream from a PC. See [ValveSoftware/openvr issue #1942](https://github.com/ValveSoftware/openvr/issues/1942).
