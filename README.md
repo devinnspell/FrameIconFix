@@ -2,7 +2,7 @@
 
 A temporary fix for the "?" icons that PC overlay apps show in the Steam Frame dashboard while you stream from a PC. See [ValveSoftware/openvr issue #1942](https://github.com/ValveSoftware/openvr/issues/1942).
 
-It's a small Windows app that runs on the PC you stream from and gives the headset each program's own icon. It has been used with fpsVR and OVR Advanced Settings on one Steam Frame, so expect rough edges.
+It's a small Windows app that runs on the PC you stream from and gives the headset each program's own icon. It has currently only been tested on a single unit with overlay apps such as fpsVR and OVR Advanced Settings.
 
 This is an unofficial community tool. It isn't made or endorsed by Valve, and it was written with the help of an AI assistant.
 
