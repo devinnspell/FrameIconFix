@@ -13,7 +13,7 @@ This is an unofficial community tool. It isn't made or endorsed by Valve, and it
 
 *The app's window, shown with sample apps.*
 
-> **This branch has an experimental SteamVR driver.** The driver only starts the app when SteamVR starts, and the app closes itself when SteamVR closes, so nothing runs in between. The icon work stays in a separate program. It has only been used on one PC so far. See [`driver/README.txt`](driver/README.txt) to install or remove it, [`driver/driver.c`](driver/driver.c) for the part that runs inside SteamVR, and [`driver/build.sh`](driver/build.sh) to build it. For normal use, get the release from the main branch.
+> **This is the experimental SteamVR driver version.** It starts with SteamVR and closes with it, so nothing runs in between. It has only been used on one PC so far. For the regular app, see the [main branch](https://github.com/devinnspell/FrameIconFix/tree/main).
 
 ## What you need
 
@@ -23,17 +23,28 @@ This is an unofficial community tool. It isn't made or endorsed by Valve, and it
 ## Set up
 
 1. On the headset, open **Settings > System** and turn on **Developer Mode**. On the **Developer** page that appears, choose **Set User Password**.
-2. Download `FrameIconFix.exe` from this repository's Releases page and put it in a folder where it can stay.
-3. Open it and choose **Set up headset**. A console window asks for the headset password once. The first time, it also asks whether to trust the headset.
-4. Restart the headset if the app asks you to.
-5. Turn on **Start with Windows** if you want it ready before every stream.
+2. If you already use the regular app, turn off **Start with Windows** in it and choose **Quit**.
+3. Download `FrameIconFix_driver_test.zip` from the newest "SteamVR driver test" on the [Releases page](https://github.com/devinnspell/FrameIconFix/releases), and extract the whole zip.
+4. Close SteamVR, then run **1 Install driver**. You can delete the extracted folder afterwards, but keep the zip in case you want to remove the driver later.
+5. If this PC hasn't been set up with your headset yet, the app opens. Choose **Set up headset**. A console window asks for the headset password once, and the first time it also asks whether to trust the headset. Restart the headset if the app asks you to, then close the app's window.
+6. Start a stream. The app starts by itself.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/setup-dark.png">
   <img src="docs/setup-light.png" alt="The first-time setup screen, with three steps and a headset address box" width="480">
 </picture>
 
-The app keeps an icon next to the clock. Click it to open the window, or right-click to quit. You can choose your own image for any app in the list.
+While SteamVR is running, the app keeps an icon next to the clock. Click it to open the window, or right-click to quit. You can choose your own image for any app in the list.
+
+## If SteamVR has trouble
+
+The part that runs inside SteamVR ([`driver/driver.c`](driver/driver.c)) is very small. It adds no devices, does nothing during each frame, and only starts the app as a separate program, so a crash in the app shouldn't affect SteamVR. If you still have problems:
+
+- In SteamVR's settings, look under **Startup / Shutdown > Manage Add-Ons** and turn `frameiconfix` off.
+- Or make an empty file called `off.txt` in `%LOCALAPPDATA%\FrameIconFix\driver\frameiconfix\bin\win64`.
+- Or close SteamVR and run **2 Remove driver** from the zip.
+
+SteamVR may also block the driver by itself after a crash. You can turn it back on in the same Manage Add-Ons list.
 
 ## Security: read this first
 
@@ -46,10 +57,10 @@ The password goes to Windows' own `ssh.exe`. This app never sees or stores it. T
 
 ## Windows says it's a trojan
 
-Windows Defender has flagged this app. It's unsigned, new, starts with Windows and opens SSH connections, which can look suspicious to an antivirus. Don't turn your antivirus off for it. You can:
+Windows Defender has flagged this app. It's unsigned, new, starts other programs and opens SSH connections, which can look suspicious to an antivirus. Don't turn your antivirus off for it. You can:
 
 - read the source, which is all in this repository
-- compare the file's SHA-256 with `SHA256SUMS.txt` in the release, using `Get-FileHash FrameIconFix.exe` in PowerShell
+- compare the file's SHA-256 with `SHA256SUMS.txt` in the release, using `Get-FileHash FrameIconFix_driver_test.zip` in PowerShell
 - build it yourself (below) and compare the result
 - send the file to [Microsoft for analysis](https://www.microsoft.com/wdsi/filesubmission)
 
@@ -70,20 +81,19 @@ Steam never waits for the app, so a lost connection can't blank the icons. No St
 
 ## Remove it
 
-1. Open **Headset** in the app's window and choose **Remove from headset**. This deletes the SSH key, and turns remote debugging off if setup was what turned it on.
-2. Turn off **Start with Windows** and choose **Quit**.
-3. Delete `FrameIconFix.exe` and the folder `%LOCALAPPDATA%\FrameIconFix`.
+1. To take this PC's access off the headset too, do this first: while SteamVR is running, click the icon next to the clock, open **Headset** and choose **Remove from headset**. This deletes the SSH key, and turns remote debugging off if setup was what turned it on.
+2. Close SteamVR and run **2 Remove driver** from the zip.
+3. If you don't use the regular app, delete the folder `%LOCALAPPDATA%\FrameIconFix`.
 
 ## Build it
 
-With [Go](https://go.dev/dl/) 1.27.5, in PowerShell:
+You don't need to: GitHub builds each test release from this branch with [this workflow](.github/workflows/driver.yml). To build it yourself on Ubuntu 24.04, install [Go](https://go.dev/dl/) 1.27.5 and the `clang-18`, `lld-18` and `llvm-18` packages, then run:
 
-```powershell
-$env:CGO_ENABLED = "0"; $env:GOOS = "windows"; $env:GOARCH = "amd64"
-go build -trimpath -buildvcs=false -ldflags "-H=windowsgui -s -w" -o FrameIconFix.exe .
+```sh
+PATH="/usr/lib/llvm-18/bin:$PATH" sh driver/build.sh
 ```
 
-The same Go version should produce exactly the same file as the release. There are no third-party packages. `rsrc_windows_amd64.syso` holds the app's icon and version details, made from `app.rc` with `llvm-rc` and `llvm-cvtres`.
+The result is in `driver/out`. `rsrc_windows_amd64.syso` holds the app's icon and version details, made from `app.rc` with `llvm-rc` and `llvm-cvtres`.
 
 ## License
 

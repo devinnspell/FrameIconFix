@@ -127,7 +127,11 @@ func changeDriver(install bool) {
 			return
 		}
 		os.RemoveAll(target)
-		showInfo("The driver is removed. Your headset setup and icons are kept, so the normal app still works.")
+		text := "The driver is removed. Your saved icons are kept."
+		if newApp().config.Ready {
+			text += "\n\nThis PC can still reach your headset, so the normal app keeps working. To undo that too, open Frame Icon Fix and choose Headset, then Remove from headset."
+		}
+		showInfo(text)
 		return
 	}
 	if err := installDriver(target); err != nil {
@@ -138,7 +142,16 @@ func changeDriver(install bool) {
 	if startupEnabled() {
 		text += "\n\nStart with Windows is still on in the normal app. Turn it off and quit that app, or the driver version won't be the one running."
 	}
-	showInfo(text)
+	if newApp().config.Ready {
+		showInfo(text)
+		return
+	}
+	showInfo(text + "\n\nNext, set up your headset. Frame Icon Fix opens when you press OK. Close its window when you're done, then start a stream.")
+	app := exec.Command(filepath.Join(target, "bin", "win64", "FrameIconFix.exe"))
+	app.Dir = home
+	if err := app.Start(); err != nil {
+		showError("Couldn't open Frame Icon Fix: " + err.Error())
+	}
 }
 
 func showInfo(text string) {

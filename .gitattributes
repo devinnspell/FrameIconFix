@@ -3,3 +3,4 @@
 *.png binary
 *.syso binary
 *.cmd -text
+*.txt -text

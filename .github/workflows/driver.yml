@@ -1,0 +1,55 @@
+name: Driver test
+
+on:
+  push:
+    branches: [driver-test]
+    tags: ["driver-test-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # to attach the zip when a driver-test release is published
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq clang-18 lld-18 llvm-18
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+      - name: Check
+        run: |
+          CGO_ENABLED=0 go vet .
+          CGO_ENABLED=0 go test .
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go vet .
+      - name: Build the zip
+        run: |
+          sh driver/build.sh
+          cd driver/out
+          zip -rX ../../FrameIconFix_driver_test.zip .
+          cd ../..
+          find driver/out -type f -exec sha256sum {} +
+          sha256sum FrameIconFix_driver_test.zip | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: driver-test
+          path: |
+            FrameIconFix_driver_test.zip
+            SHA256SUMS.txt
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/driver-test-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The release already exists if it was created on GitHub's website.
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --title "SteamVR ${GITHUB_REF_NAME//-/ }" --notes "Experimental SteamVR driver version."
+          fi
+          gh release upload "$GITHUB_REF_NAME" FrameIconFix_driver_test.zip SHA256SUMS.txt --clobber
