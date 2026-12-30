@@ -1,13 +1,13 @@
 1 ICON "icon.ico"
 1 VERSIONINFO
-FILEVERSION 2,3,0,0
-PRODUCTVERSION 2,3,0,0
+FILEVERSION 2,3,2,0
+PRODUCTVERSION 2,3,2,0
 {
  BLOCK "StringFileInfo" { BLOCK "040904b0" {
   VALUE "FileDescription", "Frame Icon Fix"
   VALUE "ProductName", "Frame Icon Fix"
-  VALUE "FileVersion", "2.3.0-test"
-  VALUE "ProductVersion", "2.3.0-test"
+  VALUE "FileVersion", "2.3.2-test"
+  VALUE "ProductVersion", "2.3.2-test"
   VALUE "OriginalFilename", "FrameIconFix.exe"
  } }
  BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }
